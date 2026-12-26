@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Multimodal Tracking Command Center — live monitoring of air, sea and land routes and shipments." />
+  <title>مركز مراقبة المسارات والشحنات | Tracking Command Center</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">◉</div>
+      <div>
+        <h1>مركز مراقبة المسارات والشحنات</h1>
+        <p>Multimodal Tracking Command Center — بري · بحري · جوي</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="clock"><span id="clock">--:--:--</span><small>توقيت الرياض</small></div>
+      <button id="pauseBtn" class="btn btn-primary" type="button">إيقاف المحاكاة</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="مؤشرات الأداء">
+    <article class="kpi"><span class="kpi-icon air">✈</span><div><strong id="kpiAir">0</strong><small>رحلة جوية نشطة</small></div></article>
+    <article class="kpi"><span class="kpi-icon sea">🚢</span><div><strong id="kpiSea">0</strong><small>سفينة في البحر</small></div></article>
+    <article class="kpi"><span class="kpi-icon land">🚚</span><div><strong id="kpiLand">0</strong><small>شاحنة على الطريق</small></div></article>
+    <article class="kpi"><span class="kpi-icon cargo">📦</span><div><strong id="kpiShipments">0</strong><small>شحنة قيد التتبع</small></div></article>
+    <article class="kpi"><span class="kpi-icon ok">✓</span><div><strong id="kpiOnTime">0%</strong><small>نسبة الالتزام بالمواعيد</small></div></article>
+    <article class="kpi alert"><span class="kpi-icon warn">⚠</span><div><strong id="kpiAlerts">0</strong><small>تنبيه نشط</small></div></article>
+  </section>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>طبقات الخريطة</h2>
+        <div class="layers">
+          <label><input type="checkbox" data-layer="air" checked /> <span class="dot air"></span> المسارات الجوية ✈</label>
+          <label><input type="checkbox" data-layer="sea" checked /> <span class="dot sea"></span> المسارات البحرية 🚢</label>
+          <label><input type="checkbox" data-layer="land" checked /> <span class="dot land"></span> المسارات البرية 🚚</label>
+          <label><input type="checkbox" data-layer="hubs" checked /> <span class="dot hub"></span> الموانئ والمطارات والمراكز</label>
+        </div>
+        <label class="field">
+          <span>سرعة المحاكاة</span>
+          <select id="speedSelect">
+            <option value="0.5">بطيئة ×0.5</option>
+            <option value="1" selected>طبيعية ×1</option>
+            <option value="3">سريعة ×3</option>
+            <option value="8">سريعة جدًا ×8</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>حركة الشحنات حسب الوسيلة</h2>
+        <canvas id="modeChart" width="320" height="150" aria-label="رسم بياني للشحنات حسب وسيلة النقل"></canvas>
+      </section>
+
+      <section class="card grow">
+        <h2>التنبيهات المباشرة</h2>
+        <ul id="alertsList" class="alerts"></ul>
+      </section>
+    </aside>
+
+    <section class="content">
+      <div class="map-wrap">
+        <div id="map" role="application" aria-label="خريطة مراقبة المسارات البرية والبحرية والجوية"></div>
+        <div class="legend">
+          <span><i class="dot air"></i> جوي</span>
+          <span><i class="dot sea"></i> بحري</span>
+          <span><i class="dot land"></i> بري</span>
+          <span class="sim-note">بيانات محاكاة حية للعرض — جاهزة للربط مع AIS / ADS-B / GPS</span>
+        </div>
+      </div>
+
+      <section class="card shipments-card">
+        <div class="shipments-head">
+          <h2>الشحنات قيد التتبع</h2>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="ابحث برقم الشحنة أو المدينة أو البضاعة…" />
+            <select id="statusSelect">
+              <option value="all">كل الحالات</option>
+              <option value="on-time">في الموعد</option>
+              <option value="delayed">متأخرة</option>
+              <option value="customs">في الجمارك</option>
+              <option value="delivered">تم التسليم</option>
+            </select>
+            <select id="modeSelect">
+              <option value="all">كل الوسائل</option>
+              <option value="air">جوي ✈</option>
+              <option value="sea">بحري 🚢</option>
+              <option value="land">بري 🚚</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الشحنة</th><th>الوسيلة</th><th>المسار</th><th>البضاعة</th>
+                <th>التقدم</th><th>الحالة</th><th>الوصول المتوقع</th>
+              </tr>
+            </thead>
+            <tbody id="shipmentsBody"></tbody>
+          </table>
+          <p id="emptyState" class="empty" hidden>لا توجد شحنات مطابقة لبحثك.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <aside id="detailPanel" class="detail" hidden aria-label="تفاصيل الشحنة">
+    <button id="detailClose" class="detail-close" type="button" aria-label="إغلاق">✕</button>
+    <div id="detailContent"></div>
+  </aside>
+
+  <footer class="footer">
+    <span>Built with HTML, CSS, JavaScript &amp; Leaflet — simulated live telemetry</span>
+    <span>Tracking Command Center © 2026</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
