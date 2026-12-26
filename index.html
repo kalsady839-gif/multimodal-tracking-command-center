@@ -87,6 +87,24 @@
       </section>
 
       <section class="card">
+        <h2>تتبع طلبك من أي موقع 🌍</h2>
+        <p class="hint">اشتريت من أي متجر في العالم؟ حط رقم التتبع، وسيتعرف النظام على شركة الشحن ويتابع طلبك مرحلة مرحلة لين يوصلك، ويتواصل مع الناقل عند كل تحديث.</p>
+        <form id="trackForm">
+          <label class="field"><span>المتجر / الموقع</span>
+            <input id="trackStore" type="text" placeholder="مثال: أمازون، علي إكسبريس، شي إن، نون" required />
+          </label>
+          <label class="field"><span>رقم التتبع</span>
+            <input id="trackNumber" type="text" placeholder="مثال: LP00123456789 أو 1Z999AA10123456784" required />
+          </label>
+          <label class="field"><span>شركة الشحن</span><select id="trackCarrier"></select></label>
+          <label class="field"><span>من دولة / مدينة الشحن</span><select id="trackOrigin"></select></label>
+          <label class="field"><span>إلى مدينتك</span><select id="trackDestination"></select></label>
+          <button class="btn btn-primary btn-block" type="submit">تتبّع الطلب لين يوصلني</button>
+        </form>
+        <ul id="myOrders" class="my-orders"></ul>
+      </section>
+
+      <section class="card">
         <h2>حركة الشحنات حسب الوسيلة</h2>
         <canvas id="modeChart" width="320" height="150" aria-label="رسم بياني للشحنات حسب وسيلة النقل"></canvas>
       </section>

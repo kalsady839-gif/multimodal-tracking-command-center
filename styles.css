@@ -122,6 +122,19 @@ body {
 .autopilot small { display: block; color: var(--muted); margin-top: 3px; line-height: 1.6; }
 .autopilot .btn { flex: none; }
 
+.my-orders { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.my-orders li {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px; font-size: 13px; line-height: 1.8;
+}
+.my-orders .tracking { direction: ltr; unicode-bidi: embed; font-weight: 800; color: var(--air); }
+.my-orders a { color: #4ade80; font-weight: 700; text-decoration: none; }
+.my-orders a:hover { text-decoration: underline; }
+.stages { display: flex; gap: 4px; margin: 10px 0 6px; }
+.stages i { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); }
+.stages i.done { background: var(--ok); }
+.stage-label { color: #4ade80; font-weight: 700; }
+
 .company-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .company-list li {
   display: flex; justify-content: space-between; align-items: center; gap: 10px;

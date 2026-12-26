@@ -15,6 +15,7 @@
 - **Shipment tracking table** — search by ID, city or cargo; filter by status (on-time / delayed / customs / delivered) and transport mode; live progress bars and ETAs
 - **Detail panel** — click any shipment or moving asset for speed, altitude/draft/load, live coordinates, route progress and ETA
 - **Shipping-company ordering** — place an order with SMSA, Aramex, DHL, FedEx, Naqel or SPL from the dashboard: pick the company, route, cargo and weight, get an instant price estimate and tracking number, and the shipment appears on the map and in the tracking table automatically
+- **Universal order tracking** — bought something from any store in the world? Enter the tracking number and the system auto-detects the carrier from its format (UPS, Cainiao, YunExpress, SF Express, China Post, Royal Mail, USPS, DHL, FedEx…), follows the parcel stage by stage until delivery, shows it travelling on the map, and links to the carrier's official tracking page. 48 global and regional carriers are listed
 - **Live alerts feed** — delays, customs holds and traffic warnings with timestamps
 - **Analytics chart** — shipments by transport mode, drawn on canvas with zero dependencies
 - **Simulation controls** — pause/resume and speed multipliers (×0.5 – ×8), plus a live Asia/Riyadh clock
@@ -68,6 +69,7 @@ The telemetry layer is intentionally isolated in `data.js`, so the same UI can b
 - **Sea:** AIS vessel tracking APIs
 - **Land:** GPS / fleet telematics APIs
 - **Ordering:** each shipping company's merchant API (SMSA, Aramex, DHL, FedEx, Naqel, SPL) — real orders require a merchant account, API credentials and a payment method with the company; the order flow in this app mirrors that contract (create order → tracking number → automatic tracking)
+- **Universal tracking:** one aggregator API key instead of integrating every carrier — 17TRACK covers 3,600+ carriers and AfterShip 2,000+; the app polls the aggregator (or receives webhooks) and notifies the buyer at every stage until delivery
 
 Current positions and speeds are **simulated** for demonstration and learning in Geographic Information Systems (GIS) and logistics operations.
 

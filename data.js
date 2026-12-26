@@ -116,6 +116,42 @@ const CITY_COORDS = {
   "سكاكا": [29.9697, 40.2064]
 };
 
+// Global carriers for universal order tracking. In production these are
+// reached through one aggregator API (e.g. 17TRACK: 3,600+ carriers, or
+// AfterShip: 2,000+ carriers) with a single API key, instead of integrating
+// every carrier separately.
+const GLOBAL_CARRIERS = [
+  "DHL", "FedEx", "UPS", "Aramex أرامكس", "SMSA سمسا", "Naqel ناقل",
+  "SPL سبل", "USPS", "Royal Mail", "China Post", "Cainiao", "SF Express",
+  "YunExpress", "4PX", "Yanwen", "PostNL", "La Poste", "Deutsche Post",
+  "Japan Post", "Australia Post", "Canada Post", "Emirates Post",
+  "Qatar Post", "Kuwait Post", "Bahrain Post", "Oman Post", "Egypt Post",
+  "Jordan Post", "Turkish Post PTT", "India Post", "Korea Post",
+  "Singapore Post", "Hong Kong Post", "Correos", "Poste Italiane",
+  "TNT", "GLS", "DPD", "Hermes / Evri", "iMile", "AJEX", "Zajil زاجل",
+  "Torod طرود", "Shipa", "Fetchr", "Noon Express", "Amazon Logistics"
+];
+
+const ORIGIN_HUBS = {
+  "الصين — شنتشن": [22.5431, 114.0579],
+  "الصين — قوانغتشو": [23.1291, 113.2644],
+  "أمريكا — نيويورك": [40.7128, -74.0060],
+  "أمريكا — لوس أنجلوس": [34.0522, -118.2437],
+  "بريطانيا — لندن": [51.5074, -0.1278],
+  "ألمانيا — فرانكفورت": [50.1109, 8.6821],
+  "الإمارات — دبي": [25.2048, 55.2708],
+  "تركيا — إسطنبول": [41.0082, 28.9784],
+  "اليابان — طوكيو": [35.6762, 139.6503],
+  "كوريا — سيول": [37.5665, 126.9780],
+  "الهند — مومباي": [19.0760, 72.8777],
+  "مصر — القاهرة": [30.0444, 31.2357]
+};
+
+const TRACKING_STAGES = [
+  "تم استلام الطلب", "تم الشحن من المتجر", "في الطريق دوليًا",
+  "وصل إلى السعودية", "في الجمارك", "خرج للتوصيل", "تم التسليم ✓"
+];
+
 const ALERTS = [
   { level: "warn", text: "ازدحام مروري على طريق جدة — مكة، تأخير متوقع 25 دقيقة للشاحنة TRK-317." },
   { level: "info", text: "سفينة البحر الأحمر تجاوزت 70% من مسارها نحو قناة السويس." },
