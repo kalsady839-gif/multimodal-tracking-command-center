@@ -71,7 +71,7 @@ HUBS.forEach((hub) => {
 });
 
 // --- Routes + moving assets ---
-ASSETS.forEach((asset) => {
+function createAssetVisual(asset) {
   asset._geometry = routeGeometry(asset.route);
   asset._baseSpeed = asset.speed;
   const meta = MODE_META[asset.mode];
@@ -96,7 +96,9 @@ ASSETS.forEach((asset) => {
     const shipment = shipmentFor(asset);
     if (shipment) openDetail(shipment.id);
   });
-});
+}
+
+ASSETS.forEach(createAssetVisual);
 
 // --- KPIs ---
 function renderKpis() {
@@ -250,6 +252,186 @@ function renderChart() {
     ctx.fillText(`${meta.icon} ${meta.label}`, x + barWidth / 2, 140);
   });
 }
+
+// --- Shipping-company ordering + automatic tracking ---
+// Simulation mode: placing a real order calls the company's API with the
+// merchant account credentials (SMSA / Aramex / DHL / FedEx / Naqel / SPL),
+// then polls its tracking endpoint. The flow below mirrors that contract:
+// create order -> receive tracking number -> track on the map automatically.
+const companySelect = document.getElementById("companySelect");
+const orderFrom = document.getElementById("orderFrom");
+const orderTo = document.getElementById("orderTo");
+const orderResult = document.getElementById("orderResult");
+
+SHIPPING_COMPANIES.forEach((company) => {
+  const option = document.createElement("option");
+  option.value = company.id;
+  option.textContent = company.name;
+  companySelect.appendChild(option);
+});
+
+Object.keys(CITY_COORDS).forEach((city) => {
+  [orderFrom, orderTo].forEach((select) => {
+    const option = document.createElement("option");
+    option.value = city;
+    option.textContent = city;
+    select.appendChild(option);
+  });
+});
+orderFrom.value = "المدينة المنورة";
+orderTo.value = "الرياض";
+
+document.getElementById("companyList").innerHTML = SHIPPING_COMPANIES.map(
+  (company) => `<li>
+    <span><strong>${company.name}</strong>
+    <small>يبدأ من ${company.baseRate} ر.س · التوصيل ${company.etaDays[0]}–${company.etaDays[1]} أيام</small></span>
+    <span class="api-badge">جاهز للربط API</span>
+  </li>`
+).join("");
+
+function haversineKm(a, b) {
+  const R = 6371;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(b[0] - a[0]);
+  const dLng = toRad(b[1] - a[1]);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+document.getElementById("orderForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const company = SHIPPING_COMPANIES.find((c) => c.id === companySelect.value);
+  const from = orderFrom.value;
+  const to = orderTo.value;
+  const cargo = document.getElementById("orderCargo").value.trim();
+  const weight = Number(document.getElementById("orderWeight").value);
+  const express = document.getElementById("orderService").value === "express";
+
+  if (from === to) {
+    orderResult.hidden = false;
+    orderResult.innerHTML = "اختر مدينتين مختلفتين لإنشاء الطلب.";
+    return;
+  }
+
+  const distanceKm = haversineKm(CITY_COORDS[from], CITY_COORDS[to]);
+  const price = Math.round(
+    (company.baseRate + company.perKg * weight + distanceKm * 0.02) *
+      (express ? 1.6 : 1)
+  );
+  const trackingNumber =
+    `${company.prefix}${Date.now().toString().slice(-9)}SA`;
+  const etaDays = express ? company.etaDays[0] : company.etaDays[1];
+
+  // The order becomes a tracked land asset moving on the map immediately.
+  const mid = [
+    (CITY_COORDS[from][0] + CITY_COORDS[to][0]) / 2 + 0.35,
+    (CITY_COORDS[from][1] + CITY_COORDS[to][1]) / 2
+  ];
+  const asset = {
+    id: trackingNumber,
+    mode: "land",
+    name: `طلب ${company.name}`,
+    from,
+    to,
+    route: [CITY_COORDS[from], mid, CITY_COORDS[to]],
+    progress: 0.02,
+    pace: express ? 0.014 : 0.009,
+    speed: express ? 98 : 88,
+    altitude: `${weight} كجم`,
+    cargo,
+    status: "on-time"
+  };
+  ASSETS.push(asset);
+  createAssetVisual(asset);
+
+  const shipment = {
+    id: trackingNumber,
+    assetId: trackingNumber,
+    cargo: `${cargo} — ${company.name}`,
+    weight: `${weight} كجم`,
+    etaHours: etaDays * 24
+  };
+  SHIPMENTS.unshift(shipment);
+
+  ALERTS.unshift({
+    level: "info",
+    text: `تم إنشاء طلب شحن جديد مع ${company.name} من ${from} إلى ${to}، ورقم التتبع ${trackingNumber}.`
+  });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("trackingOrders") || "[]");
+    saved.unshift({ trackingNumber, company: company.id, from, to, cargo, weight, price, etaDays });
+    localStorage.setItem("trackingOrders", JSON.stringify(saved));
+  } catch (error) {
+    // Storage is optional; tracking continues in-session.
+  }
+
+  orderResult.hidden = false;
+  orderResult.innerHTML = `
+    <strong>تم إنشاء الطلب بنجاح ✓</strong><br>
+    رقم التتبع: <span class="tracking">${trackingNumber}</span><br>
+    الشركة: ${company.name} · ${from} ← ${to}<br>
+    السعر التقديري: <strong>${price} ر.س</strong> · التوصيل خلال ${etaDays} ${etaDays === 1 ? "يوم" : "أيام"}<br>
+    الشحنة ظهرت الآن في جدول التتبع وعلى الخريطة، وسيتابعها النظام تلقائيًا.
+  `;
+
+  renderKpis();
+  renderTable();
+  renderAlerts();
+  renderChart();
+  openDetail(trackingNumber);
+});
+
+// --- Autopilot: the system orders by itself and tracks automatically ---
+// In production this runs on rules you set (cheapest/fastest company,
+// approved routes and budget) against the companies' merchant APIs.
+let autopilotTimer = null;
+const autopilotBtn = document.getElementById("autopilotBtn");
+const autopilotStatus = document.getElementById("autopilotStatus");
+const AUTO_CARGOS = ["إلكترونيات", "ملابس", "مستندات مهمة", "قطع غيار", "منتجات غذائية", "أجهزة منزلية"];
+
+function autoOrder() {
+  const cities = Object.keys(CITY_COORDS);
+  const from = cities[Math.floor(Math.random() * cities.length)];
+  let to = cities[Math.floor(Math.random() * cities.length)];
+  if (to === from) to = cities[(cities.indexOf(from) + 3) % cities.length];
+  const weight = Math.round((0.5 + Math.random() * 9.5) * 10) / 10;
+  const cargo = AUTO_CARGOS[Math.floor(Math.random() * AUTO_CARGOS.length)];
+
+  // Pick the cheapest company for this weight automatically.
+  const best = [...SHIPPING_COMPANIES].sort(
+    (a, b) => a.baseRate + a.perKg * weight - (b.baseRate + b.perKg * weight)
+  )[0];
+
+  companySelect.value = best.id;
+  orderFrom.value = from;
+  orderTo.value = to;
+  document.getElementById("orderCargo").value = cargo;
+  document.getElementById("orderWeight").value = weight;
+  document.getElementById("orderService").value = "standard";
+  document.getElementById("orderForm").requestSubmit();
+
+  autopilotStatus.hidden = false;
+  autopilotStatus.textContent =
+    `🤖 طلب تلقائي جديد: اختار النظام ${best.name} (الأرخص لوزن ${weight} كجم) من ${from} إلى ${to}، وأنشأ الطلب وبدأ تتبعه من نفسه.`;
+}
+
+autopilotBtn.addEventListener("click", () => {
+  if (autopilotTimer) {
+    clearInterval(autopilotTimer);
+    autopilotTimer = null;
+    autopilotBtn.textContent = "تشغيل";
+    autopilotStatus.textContent = "تم إيقاف الطلب التلقائي.";
+    return;
+  }
+  autopilotBtn.textContent = "إيقاف";
+  autopilotStatus.hidden = false;
+  autopilotStatus.textContent = "🤖 الطلب التلقائي يعمل: سيختار النظام الشركة الأرخص وينشئ الطلبات ويتتبعها من نفسه.";
+  autoOrder();
+  autopilotTimer = setInterval(autoOrder, 30000);
+});
 
 // --- Controls ---
 document.querySelectorAll("[data-layer]").forEach((checkbox) => {

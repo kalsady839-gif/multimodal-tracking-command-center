@@ -85,6 +85,37 @@ const SHIPMENTS = [
   { id: "SHP-2026-012", assetId: "TRK-640", cargo: "أجهزة كهربائية", weight: "20 طن", etaHours: 3.1 }
 ];
 
+// Shipping companies the platform can place orders with and track.
+// Real ordering requires a merchant/API account and credentials from each
+// company; until those are connected, orders run in simulation mode.
+const SHIPPING_COMPANIES = [
+  { id: "smsa",   name: "سمسا إكسبريس SMSA", prefix: "SMSA", baseRate: 35, perKg: 6,  etaDays: [1, 3] },
+  { id: "aramex", name: "أرامكس Aramex",      prefix: "ARMX", baseRate: 42, perKg: 7,  etaDays: [1, 4] },
+  { id: "dhl",    name: "دي إتش إل DHL",      prefix: "DHL",  baseRate: 95, perKg: 14, etaDays: [1, 2] },
+  { id: "fedex",  name: "فيديكس FedEx",       prefix: "FDX",  baseRate: 88, perKg: 13, etaDays: [1, 3] },
+  { id: "naqel",  name: "ناقل إكسبريس Naqel", prefix: "NAQL", baseRate: 32, perKg: 5,  etaDays: [2, 4] },
+  { id: "spl",    name: "سبل — البريد السعودي SPL", prefix: "SPL", baseRate: 28, perKg: 4, etaDays: [2, 5] }
+];
+
+const CITY_COORDS = {
+  "الرياض": [24.7136, 46.6753],
+  "جدة": [21.4858, 39.1925],
+  "مكة المكرمة": [21.3891, 39.8579],
+  "المدينة المنورة": [24.5247, 39.5692],
+  "الدمام": [26.4207, 50.0888],
+  "الخبر": [26.2172, 50.1971],
+  "الطائف": [21.2703, 40.4158],
+  "تبوك": [28.3838, 36.5550],
+  "أبها": [18.2465, 42.5117],
+  "حائل": [27.5114, 41.7208],
+  "بريدة": [26.3260, 43.9750],
+  "جازان": [16.8892, 42.5511],
+  "نجران": [17.5656, 44.2289],
+  "ينبع": [24.0895, 38.0618],
+  "الجبيل": [27.0117, 49.6540],
+  "سكاكا": [29.9697, 40.2064]
+};
+
 const ALERTS = [
   { level: "warn", text: "ازدحام مروري على طريق جدة — مكة، تأخير متوقع 25 دقيقة للشاحنة TRK-317." },
   { level: "info", text: "سفينة البحر الأحمر تجاوزت 70% من مسارها نحو قناة السويس." },

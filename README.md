@@ -14,6 +14,7 @@
 - **Operations KPIs** — active flights, vessels at sea, trucks on road, tracked shipments, on-time percentage and active alerts
 - **Shipment tracking table** — search by ID, city or cargo; filter by status (on-time / delayed / customs / delivered) and transport mode; live progress bars and ETAs
 - **Detail panel** — click any shipment or moving asset for speed, altitude/draft/load, live coordinates, route progress and ETA
+- **Shipping-company ordering** — place an order with SMSA, Aramex, DHL, FedEx, Naqel or SPL from the dashboard: pick the company, route, cargo and weight, get an instant price estimate and tracking number, and the shipment appears on the map and in the tracking table automatically
 - **Live alerts feed** — delays, customs holds and traffic warnings with timestamps
 - **Analytics chart** — shipments by transport mode, drawn on canvas with zero dependencies
 - **Simulation controls** — pause/resume and speed multipliers (×0.5 – ×8), plus a live Asia/Riyadh clock
@@ -66,6 +67,7 @@ The telemetry layer is intentionally isolated in `data.js`, so the same UI can b
 - **Air:** ADS-B data (e.g. OpenSky Network API)
 - **Sea:** AIS vessel tracking APIs
 - **Land:** GPS / fleet telematics APIs
+- **Ordering:** each shipping company's merchant API (SMSA, Aramex, DHL, FedEx, Naqel, SPL) — real orders require a merchant account, API credentials and a payment method with the company; the order flow in this app mirrors that contract (create order → tracking number → automatic tracking)
 
 Current positions and speeds are **simulated** for demonstration and learning in Geographic Information Systems (GIS) and logistics operations.
 

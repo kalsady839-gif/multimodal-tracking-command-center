@@ -54,6 +54,39 @@
       </section>
 
       <section class="card">
+        <h2>طلب شحنة من شركة شحن 📦</h2>
+        <p class="hint">اختر الشركة وبيانات الشحنة، وسيقوم النظام بإنشاء الطلب وإصدار رقم تتبع ومتابعة الشحنة على الخريطة تلقائيًا.</p>
+        <form id="orderForm">
+          <label class="field"><span>شركة الشحن</span><select id="companySelect" required></select></label>
+          <label class="field"><span>من مدينة</span><select id="orderFrom" required></select></label>
+          <label class="field"><span>إلى مدينة</span><select id="orderTo" required></select></label>
+          <label class="field"><span>نوع البضاعة</span>
+            <input id="orderCargo" type="text" placeholder="مثال: إلكترونيات، ملابس، مستندات" required />
+          </label>
+          <label class="field"><span>الوزن (كجم)</span>
+            <input id="orderWeight" type="number" min="0.1" step="0.1" value="2" required />
+          </label>
+          <label class="field"><span>نوع الخدمة</span>
+            <select id="orderService">
+              <option value="standard">عادية</option>
+              <option value="express">سريعة Express</option>
+            </select>
+          </label>
+          <button class="btn btn-primary btn-block" type="submit">إنشاء الطلب وتتبّعه تلقائيًا</button>
+        </form>
+        <div id="orderResult" class="order-result" hidden></div>
+        <div class="autopilot">
+          <div>
+            <strong>الطلب التلقائي من نفسه 🤖</strong>
+            <small>يختار أرخص شركة مناسبة، ينشئ الطلب، ويتتبعه بدون تدخل منك.</small>
+          </div>
+          <button id="autopilotBtn" class="btn btn-primary" type="button">تشغيل</button>
+        </div>
+        <p id="autopilotStatus" class="hint" hidden></p>
+        <ul id="companyList" class="company-list"></ul>
+      </section>
+
+      <section class="card">
         <h2>حركة الشحنات حسب الوسيلة</h2>
         <canvas id="modeChart" width="320" height="150" aria-label="رسم بياني للشحنات حسب وسيلة النقل"></canvas>
       </section>
